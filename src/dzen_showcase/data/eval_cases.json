@@ -1,0 +1,8 @@
+[
+  {"query": "сон малыша во время прогулки в парке", "expected_category": "strollers"},
+  {"query": "безопасная поездка с ребенком в машине", "expected_category": "car-seats"},
+  {"query": "игры для развития мелкой моторики", "expected_category": "toys"},
+  {"query": "первые шаги в прикорме за общим столом", "expected_category": "feeding"},
+  {"query": "как наблюдать за сном в детской комнате", "expected_category": "monitors"}
+]
+

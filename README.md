@@ -1,0 +1,96 @@
+<div align="center">
+
+# Dzen AI Publisher Showcase
+
+### Topic discovery → AI agents → hybrid RAG → human approval → publishing
+
+A sanitized, runnable reference implementation inspired by a production editorial system.
+
+[Portfolio](https://dim-2id.vercel.app) · [Telegram](https://t.me/dim_2id)
+
+</div>
+
+## О проекте
+
+Production-версия Dzen AI Publisher круглосуточно собирает контентные сигналы, формирует темы, проводит статью через специализированных AI-агентов, подбирает релевантный товар через hybrid RAG и отправляет результат человеку на согласование перед публикацией.
+
+Этот репозиторий — изолированный showcase без истории приватного проекта. Он демонстрирует ключевые инженерные решения, но не содержит данные клиентов, реальные товары, production-промпты, токены, browser sessions или инфраструктурную конфигурацию.
+
+## Что демонстрирует код
+
+- последовательный agent pipeline: writer → safety → product integration → editor;
+- гибридный retrieval: TF-IDF + semantic expansion + category routing;
+- обязательную human-in-the-loop границу перед публикацией;
+- correlated tracing каждого шага;
+- офлайн eval-набор для качества поиска;
+- dependency-free demo, который не обращается к сети и не требует API-ключей.
+
+## Архитектура
+
+```text
+Topic signals
+     │
+     ▼
+ Writer Agent ──► Safety Agent ──► Hybrid RAG ──► Editor Agent
+                                       │               │
+                              synthetic catalog        ▼
+                                                  Human approval
+                                                    │       │
+                                             reject │       │ publish
+                                                    ▼       ▼
+                                                  Draft   Publisher
+                                                            │
+                                                            ▼
+                                                         TraceSink
+```
+
+Production adapters can connect LLM providers, Telegram approval, a real catalog, image generation and browser publishing without changing the orchestration contract.
+
+## Быстрый запуск
+
+Требуется Python 3.11 или новее.
+
+```bash
+python -m venv .venv
+python -m pip install -e .
+python -m dzen_showcase.demo
+```
+
+Демонстрация использует синтетические товары и полностью детерминированные adapters.
+
+## Тесты и evals
+
+```bash
+python -m unittest discover -s tests -v
+python -m dzen_showcase.evals
+```
+
+Проверяются релевантность retrieval, human rejection, публикация, медицинский disclaimer и полнота tracing.
+
+## Границы публичной версии
+
+Намеренно исключены:
+
+- API-токены, cookies и Playwright session state;
+- реальные статьи, комментарии, товары и аналитика;
+- production-базы, индексы, traces, логи и screenshots;
+- IP-адреса, systemd/nginx-конфигурация и deploy credentials;
+- коммерческие prompts, scraping rules и обходные интеграции.
+
+`.env.example` содержит только пустые placeholders. Настоящий `.env` игнорируется Git.
+
+## Production case study
+
+Полная приватная система дополнительно включает планировщик, несколько LLM-провайдеров, генерацию обложек, Telegram Mini App, браузерную публикацию, контроль стоимости, health checks и rollback-aware deployment.
+
+Подробности: [портфолио AI-разработчика](https://dim-2id.vercel.app/#work).
+
+## Контакты
+
+- Telegram: [@dim_2id](https://t.me/dim_2id)
+- Email: [agnilisadm@gmail.com](mailto:agnilisadm@gmail.com)
+
+## License
+
+[MIT](LICENSE)
+
