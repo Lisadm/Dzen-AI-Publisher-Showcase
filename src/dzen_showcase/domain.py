@@ -7,6 +7,7 @@ from uuid import uuid4
 
 
 class WorkflowStatus(StrEnum):
+    AWAITING_EVIDENCE = "awaiting_evidence"
     GENERATED = "generated"
     REJECTED = "rejected"
     APPROVED = "approved"
@@ -18,6 +19,7 @@ class ContentBrief:
     topic: str
     audience: str
     tone: str = "clear and useful"
+    required_evidence: tuple[str, ...] = ()
 
     def validate(self) -> None:
         if not self.topic.strip():
@@ -65,4 +67,5 @@ class WorkflowResult:
     draft: ArticleDraft
     selected_product: Product | None = None
     publication: Publication | None = None
+    missing_evidence: tuple[str, ...] = ()
 

@@ -2,7 +2,7 @@
 
 # Dzen AI Publisher Showcase
 
-### Topic discovery → AI agents → hybrid RAG → human approval → publishing
+### Evidence coverage → AI agents → hybrid RAG → human approval → publishing
 
 A sanitized, runnable reference implementation inspired by a production editorial system.
 
@@ -18,6 +18,8 @@ Production-версия Dzen AI Publisher круглосуточно собир�
 
 ## Что демонстрирует код
 
+- проверку обязательных аспектов по проверенным источникам с дедупликацией до генерации;
+
 - последовательный agent pipeline: writer → safety → product integration → editor;
 - гибридный retrieval: TF-IDF + semantic expansion + category routing;
 - обязательную human-in-the-loop границу перед публикацией;
@@ -28,9 +30,10 @@ Production-версия Dzen AI Publisher круглосуточно собир�
 ## Архитектура
 
 ```text
-Topic signals
-     │
-     ▼
+Topic brief → Evidence coverage ──missing──► Awaiting evidence
+                      │
+                 all covered
+                      ▼
  Writer Agent ──► Safety Agent ──► Hybrid RAG ──► Editor Agent
                                        │               │
                               synthetic catalog        ▼
@@ -56,7 +59,9 @@ python -m pip install -e .
 python -m dzen_showcase.demo
 ```
 
-Демонстрация использует синтетические товары и полностью детерминированные adapters.
+Для проверки без установки зависимостей из сети в Linux/macOS можно запустить `PYTHONPATH=src python -m dzen_showcase.demo`.
+
+Демо использует только вымышленные товары и заранее размеченную метаинформацию об источниках. Первый сценарий проверяет все обязательные аспекты, дедуплицирует источники по идентификатору, затем проходит через имитацию ручного согласования и выводит статью в консоль. Во втором сценарии непроверенный источник не закрывает обязательный аспект: появляется `hold_status=awaiting_evidence`, а генерация и публикация не запускаются. Свойство `vetted` — входная редакционная отметка, а не автоматическая проверка источника; демо не собирает и не скачивает публикации.
 
 ## Тесты и evals
 
@@ -65,7 +70,7 @@ python -m unittest discover -s tests -v
 python -m dzen_showcase.evals
 ```
 
-Проверяются релевантность retrieval, human rejection, публикация, медицинский disclaimer и полнота tracing.
+Тесты проверяют релевантность поиска, дедупликацию источников, остановку при неполном покрытии обязательных аспектов, ручное согласование, локальную публикацию, медицинский дисклеймер и полноту трассировки.
 
 ## Границы публичной версии
 

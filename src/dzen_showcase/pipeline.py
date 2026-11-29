@@ -4,6 +4,7 @@ from typing import Protocol
 
 from .agents import DemoWriterAgent, EditorAgent, MedicalSafetyAgent, ProductIntegrationAgent
 from .domain import ArticleDraft, ContentBrief, Publication, WorkflowResult, WorkflowStatus
+from .evidence import EvidenceSource, check_coverage
 
 
 class Approval(Protocol):
@@ -32,6 +33,8 @@ class EditorialPipeline:
         approval: Approval,
         publisher: Publisher,
         traces: TraceSink,
+        *,
+        evidence: tuple[EvidenceSource, ...] = (),
     ) -> None:
         self.writer = writer
         self.safety = safety
@@ -40,10 +43,27 @@ class EditorialPipeline:
         self.approval = approval
         self.publisher = publisher
         self.traces = traces
+        self.evidence = evidence
 
     def run(self, brief: ContentBrief) -> WorkflowResult:
         brief.validate()
+        coverage = check_coverage(brief.required_evidence, self.evidence)
+        if coverage.missing:
+            draft = ArticleDraft(
+                title=brief.topic, body="", status=WorkflowStatus.AWAITING_EVIDENCE
+            )
+            self.traces.record(
+                draft.trace_id, "research.awaiting_evidence",
+                missing=coverage.missing, unique_vetted_sources=coverage.unique_vetted_sources,
+            )
+            return WorkflowResult(draft=draft, missing_evidence=coverage.missing)
+
         draft = self.writer.write(brief)
+        if brief.required_evidence:
+            self.traces.record(
+                draft.trace_id, "research.coverage_verified",
+                unique_vetted_sources=coverage.unique_vetted_sources,
+            )
         self.traces.record(draft.trace_id, "article.generated", draft_id=draft.id)
 
         draft = self.safety.review(draft)
