@@ -18,7 +18,7 @@ class DemoWriterAgent:
             "которое подходит вашему режиму. Проверяйте рекомендации на практике "
             "и сохраняйте контроль над итоговым решением."
         )
-        return ArticleDraft(title=brief.topic.strip(), body=body)
+        return ArticleDraft(title=brief.topic.strip(), body=body, cover_id=brief.cover_id)
 
 
 class MedicalSafetyAgent:

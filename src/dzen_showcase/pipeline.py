@@ -5,6 +5,7 @@ from typing import Protocol
 from .agents import DemoWriterAgent, EditorAgent, MedicalSafetyAgent, ProductIntegrationAgent
 from .domain import ArticleDraft, ContentBrief, Publication, WorkflowResult, WorkflowStatus
 from .evidence import EvidenceSource, check_coverage
+from .publication import PublicationBlocked
 
 
 class Approval(Protocol):
@@ -87,7 +88,12 @@ class EditorialPipeline:
 
         draft.status = WorkflowStatus.APPROVED
         self.traces.record(draft.trace_id, "article.approved")
-        result.publication = self.publisher.publish(draft)
+        try:
+            result.publication = self.publisher.publish(draft)
+        except PublicationBlocked as reason:
+            draft.status = WorkflowStatus.PUBLICATION_BLOCKED
+            self.traces.record(draft.trace_id, "article.publication_blocked", reason=str(reason))
+            return result
         draft.status = WorkflowStatus.PUBLISHED
         self.traces.record(
             draft.trace_id,

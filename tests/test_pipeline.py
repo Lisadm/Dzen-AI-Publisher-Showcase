@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
-from dzen_showcase.adapters import FixedApproval
+from dzen_showcase.adapters import ConsoleEditor, FixedApproval
 from dzen_showcase.agents import DemoWriterAgent, EditorAgent, MedicalSafetyAgent, ProductIntegrationAgent
 from dzen_showcase.domain import ContentBrief, Publication, WorkflowStatus
 from dzen_showcase.evidence import EvidenceSource, check_coverage
 from dzen_showcase.pipeline import EditorialPipeline
+from dzen_showcase.publication import VerifiedPublisher
 from dzen_showcase.retrieval import HybridCatalog, load_demo_catalog
 from dzen_showcase.tracing import InMemoryTraceSink
 
@@ -41,6 +43,26 @@ def make_pipeline(
 
 
 class EditorialPipelineTests(unittest.TestCase):
+    def test_incomplete_cover_blocks_publication_until_the_preview_matches(self) -> None:
+        pipeline, _, traces = make_pipeline(approved=True)
+        editor = ConsoleEditor(cover_ready=False)
+        pipeline.publisher = VerifiedPublisher(editor)
+        brief = ContentBrief("Пример статьи", "редакторы", cover_id="cover-original")
+
+        with patch.object(editor, "publish_revision", wraps=editor.publish_revision) as publish:
+            blocked = pipeline.run(brief)
+            self.assertEqual(WorkflowStatus.PUBLICATION_BLOCKED, blocked.draft.status)
+            self.assertIsNone(blocked.publication)
+            self.assertEqual("article.publication_blocked", traces.events[-1].step)
+            publish.assert_not_called()
+
+            editor.cover_ready = True
+            with patch("builtins.print"):
+                confirmed = pipeline.run(brief)
+            self.assertEqual(WorkflowStatus.PUBLISHED, confirmed.draft.status)
+            self.assertIsNotNone(confirmed.publication)
+            publish.assert_called_once()
+
     def test_approved_article_is_retrieved_published_and_traced(self) -> None:
         pipeline, publisher, traces = make_pipeline(approved=True)
 

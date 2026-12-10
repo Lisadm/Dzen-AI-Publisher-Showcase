@@ -1,23 +1,25 @@
 from __future__ import annotations
 
-from .adapters import ConsolePublisher, FixedApproval
+from .adapters import ConsoleEditor, FixedApproval
 from .agents import DemoWriterAgent, EditorAgent, MedicalSafetyAgent, ProductIntegrationAgent
 from .domain import ContentBrief
 from .evidence import EvidenceSource
 from .pipeline import EditorialPipeline
+from .publication import VerifiedPublisher
 from .retrieval import HybridCatalog, load_demo_catalog
 from .tracing import InMemoryTraceSink
 
 
 def main() -> None:
     traces = InMemoryTraceSink()
+    editor = ConsoleEditor()
     pipeline = EditorialPipeline(
         writer=DemoWriterAgent(),
         safety=MedicalSafetyAgent(),
         product_agent=ProductIntegrationAgent(HybridCatalog(load_demo_catalog())),
         editor=EditorAgent(),
         approval=FixedApproval(approved=True),
-        publisher=ConsolePublisher(),
+        publisher=VerifiedPublisher(editor),
         traces=traces,
         evidence=(
             EvidenceSource("fixture-a", ("layout",), vetted=True),
@@ -47,6 +49,16 @@ def main() -> None:
     )
     print(f"hold_status={held.draft.status}")
     print(f"missing_evidence={','.join(held.missing_evidence)}")
+
+    editor.cover_ready = False
+    blocked = pipeline.run(
+        ContentBrief(
+            topic="Пример статьи с незагруженной обложкой",
+            audience="редакторы",
+            cover_id="demo-cover",
+        )
+    )
+    print(f"cover_status={blocked.draft.status}")
 
 
 if __name__ == "__main__":

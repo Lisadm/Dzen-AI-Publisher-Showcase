@@ -23,6 +23,7 @@ Production-версия Dzen AI Publisher круглосуточно собир�
 - последовательный agent pipeline: writer → safety → product integration → editor;
 - гибридный retrieval: TF-IDF + semantic expansion + category routing;
 - обязательную human-in-the-loop границу перед публикацией;
+- сверку заголовка, текста и обложки с одобренной версией;
 - correlated tracing каждого шага;
 - офлайн eval-набор для качества поиска;
 - dependency-free demo, который не обращается к сети и не требует API-ключей.
@@ -39,12 +40,12 @@ Topic brief → Evidence coverage ──missing──► Awaiting evidence
                               synthetic catalog        ▼
                                                   Human approval
                                                     │       │
-                                             reject │       │ publish
+                                             reject │       │ approve
                                                     ▼       ▼
-                                                  Draft   Publisher
+                                                  Draft   Verify preview
                                                             │
                                                             ▼
-                                                         TraceSink
+                                                         Publisher
 ```
 
 Production adapters can connect LLM providers, Telegram approval, a real catalog, image generation and browser publishing without changing the orchestration contract.
@@ -63,6 +64,8 @@ python -m dzen_showcase.demo
 
 Демо использует только вымышленные товары и заранее размеченную метаинформацию об источниках. Первый сценарий проверяет все обязательные аспекты, дедуплицирует источники по идентификатору, затем проходит через имитацию ручного согласования и выводит статью в консоль. Во втором сценарии непроверенный источник не закрывает обязательный аспект: появляется `hold_status=awaiting_evidence`, а генерация и публикация не запускаются. Свойство `vetted` — входная редакционная отметка, а не автоматическая проверка источника; демо не собирает и не скачивает публикации.
 
+Третий сценарий имитирует редактор, в котором обложка ещё не загрузилась. Сверка останавливает отправку с результатом `cover_status=publication_blocked`. При совпадении заголовка, текста и обложки адаптер публикует только проверенную ревизию.
+
 ## Тесты и evals
 
 ```bash
@@ -70,7 +73,7 @@ python -m unittest discover -s tests -v
 python -m dzen_showcase.evals
 ```
 
-Тесты проверяют релевантность поиска, дедупликацию источников, остановку при неполном покрытии обязательных аспектов, ручное согласование, локальную публикацию, медицинский дисклеймер и полноту трассировки.
+Тесты проверяют поиск, покрытие источниками, ручное согласование, сверку обложки, локальную публикацию, медицинский дисклеймер и трассировку.
 
 ## Границы публичной версии
 

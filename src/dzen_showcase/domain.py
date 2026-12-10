@@ -11,6 +11,7 @@ class WorkflowStatus(StrEnum):
     GENERATED = "generated"
     REJECTED = "rejected"
     APPROVED = "approved"
+    PUBLICATION_BLOCKED = "publication_blocked"
     PUBLISHED = "published"
 
 
@@ -20,6 +21,7 @@ class ContentBrief:
     audience: str
     tone: str = "clear and useful"
     required_evidence: tuple[str, ...] = ()
+    cover_id: str | None = None
 
     def validate(self) -> None:
         if not self.topic.strip():
@@ -54,6 +56,7 @@ class ArticleDraft:
     trace_id: str = field(default_factory=lambda: str(uuid4()))
     status: WorkflowStatus = WorkflowStatus.GENERATED
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    cover_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
