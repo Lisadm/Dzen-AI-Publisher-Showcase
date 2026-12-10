@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Интерактивная проверка редакционной ревизии Dzen AI Publisher на синтетической статье.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Dzen AI Publisher — браузерное демо</title>
+  <link rel="icon" href="./cover.png" type="image/png">
+  <link rel="stylesheet" href="./demo.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <h1>Dzen AI Publisher</h1>
+      <p>Согласуйте учебную статью и сравните её с предпросмотром перед публикацией. Все действия выполняются в браузере.</p>
+    </div>
+    <a class="source" href="https://github.com/Lisadm/Dzen-AI-Publisher-Showcase" target="_blank" rel="noreferrer">Код на GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="workspace">
+    <div class="editor-column">
+      <section class="panel" aria-labelledby="sources-title">
+        <header class="panel-header">
+          <div>
+            <h2 id="sources-title">Источники</h2>
+            <p>Для подготовки черновика нужны данные об освещении и размещении.</p>
+          </div>
+        </header>
+        <div class="panel-body">
+          <label class="source-item">
+            <input id="source-light" type="checkbox" checked>
+            <span><strong>Карточка осветительного модуля</strong><small>Освещение</small></span>
+          </label>
+          <label class="source-item">
+            <input id="source-layout" type="checkbox">
+            <span><strong>План настольной студии</strong><small>Размещение оборудования</small></span>
+          </label>
+          <p id="coverage" class="summary" aria-live="polite"></p>
+          <button id="prepare" class="button secondary" type="button">Подготовить черновик</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="draft-title">
+        <header class="panel-header">
+          <div>
+            <h2 id="draft-title">Черновик</h2>
+            <p id="draft-status">Ожидает проверки источников</p>
+          </div>
+        </header>
+        <div class="panel-body">
+          <p id="draft-empty" class="empty">Текст статьи появится после подготовки.</p>
+          <article id="draft" class="article" hidden>
+            <h3 id="draft-headline"></h3>
+            <p id="draft-text"></p>
+          </article>
+          <button id="approve" class="button primary" type="button" disabled>Согласовать черновик</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel publication" aria-labelledby="publish-title">
+      <header class="panel-header">
+        <div>
+          <h2 id="publish-title">Предпросмотр публикации</h2>
+          <p id="preview-revision">Ожидает подготовки черновика</p>
+        </div>
+      </header>
+      <div class="panel-body preview-body">
+        <label for="scenario">Состояние предпросмотра</label>
+        <select id="scenario" disabled>
+          <option value="missing-cover">Обложка загружается</option>
+          <option value="changed-text">Текст изменился</option>
+          <option value="matches">Совпадает с черновиком</option>
+        </select>
+
+        <article class="preview" aria-label="Статья в предпросмотре">
+          <div id="cover-pending" class="cover-pending">Здесь появится обложка</div>
+          <img id="preview-cover" src="./cover.png" alt="Учебная обложка. Осветительный модуль и подставка" width="640" height="250" hidden>
+          <div class="article">
+            <h3 id="preview-title">Заголовок статьи</h3>
+            <p id="preview-text">Подготовьте черновик, чтобы увидеть материал.</p>
+          </div>
+        </article>
+
+        <ul class="checks" aria-label="Сверка с одобренной версией">
+          <li><span>Заголовок</span><strong id="check-title">Ожидает согласования</strong></li>
+          <li><span>Текст</span><strong id="check-body">Ожидает согласования</strong></li>
+          <li><span>Обложка</span><strong id="check-cover">Ожидает согласования</strong></li>
+        </ul>
+
+        <button id="publish" class="button primary" type="button" disabled>Имитировать публикацию</button>
+        <div class="activity">
+          <div>
+            <h3>Результат</h3>
+            <p id="feedback" role="status">Отметьте оба источника как проверенные и подготовьте черновик.</p>
+          </div>
+          <button id="reset" class="button secondary" type="button">Начать заново</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <noscript><p>Включите JavaScript в браузере, чтобы запустить демо.</p></noscript>
+</body>
+</html>
